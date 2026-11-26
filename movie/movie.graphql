@@ -1,11 +1,13 @@
 type Query {
-    get_movie_with_id(_id: String!): Movie
+    get_movie_by_id(_id: String!): Movie
     get_movies : [Movie]
     
 }
 
 type Mutation {
-    delete_movie_with_id(_id: String!): Movie
+    delete_movie_by_id(_id: String!): Movie
+    create_movie(title: String!, rating: Float!, director: String!): Movie
+    update_movie(_id: String!, title: String, rating: Float, director: String): Movie
 }
 
 

@@ -14,9 +14,11 @@ mutation = MutationType()
 movie = ObjectType('Movie')
 actor = ObjectType('Actor')
 
-query.set_field('get_movie_with_id', r.get_movie_with_id)
+query.set_field('get_movie_by_id', r.get_movie_by_id)
 query.set_field('get_movies', r.get_movies)
-mutation.set_field('delete_movie_with_id', r.delete_movie_with_id)
+mutation.set_field('delete_movie_by_id', r.delete_movie_by_id)
+mutation.set_field('create_movie', r.create_movie)
+mutation.set_field('update_movie', r.update_movie)
 movie.set_field('actors', r.resolve_actors_in_movie)
 actor.set_field('films', r.resolve_films_in_actor)
 

@@ -1,0 +1,19 @@
+type Query {
+    get_bookings_by_user_id(userid: String!): Booking!
+}
+
+type Mutation {
+    create_booking(userid: String!, _date: String!, _movie_id: String!): Booking
+    delete_booking_by_user_id_and_date(userid: String!, date: String!): Booking
+}
+
+
+type Booking {
+    userid: String!
+    dates: [Date!]!
+}
+
+type Date {
+    date: String!
+    movies: [String!]!
+}
