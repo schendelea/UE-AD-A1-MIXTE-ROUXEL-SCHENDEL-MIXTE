@@ -1,19 +1,6 @@
-FROM python
-# can you find a lighter image?
-
+FROM python:3.11-slim
 WORKDIR /app
-
-# copy the requirements file in the workdir
-RUN
-
-# install the Python requirements
-RUN
-
-# grpc compilation of proto files or copy of generated files
-RUN
-
-# copy the app files and directories
-RUN
-
-# start movie.py when the container is started
-CMD 
+COPY requirements.txt /app/
+RUN pip install --no-cache-dir -r requirements.txt
+COPY ./schedule /app/
+CMD ["python", "-u", "movie.py"]

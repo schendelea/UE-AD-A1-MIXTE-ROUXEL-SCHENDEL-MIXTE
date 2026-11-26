@@ -6,6 +6,7 @@ bookings = json.load(open(BOOKINGS_FILE))['bookings']
 
 URL_USER = "http://localhost:3004"           # REST
 URL_MOVIE = "http://localhost:3001/graphql"  # GraphQL
+URL_SCHEDULE = "http://localhost:3202"       # REST
 
 
 def read():
@@ -46,15 +47,20 @@ def create_booking(_, info, userid, _date, _movie_id):
     try:
         user_response = requests.get(f"{URL_USER}/users/{user_id}")
         movie_response = requests.post(URL_MOVIE, json={'query': get_movie_by_id_query(movie_id)}).json()
+        schedule_response = requests.get(f"{URL_SCHEDULE}/times/{date}")
     except requests.RequestException:
         raise Exception("Connexion avec l'API impossible")
 
     if user_response.status_code != 200:
         raise Exception("Cet utilisateur.rice n'existe pas")
 
-    # TODO Schedule : vérifier que le film est programmé à cette date
+    if schedule_response.status_code != 200:
+        raise Exception(f"Aucune séance trouvée à la date {date}")
 
-    if not movie_response["data"]["get_movie_by_id"]:
+    if movie_id not in schedule_response.json().get("movies", []):
+        raise Exception(f"Le film {movie_id} n'est pas disponible à la date {date}")
+
+    if not movie_response.get("data", {}).get("get_movie_by_id"):
         raise Exception(f"Le film {movie_id} n'existe pas")
     else:
         booking_already_exists = readByUserId(user_id)

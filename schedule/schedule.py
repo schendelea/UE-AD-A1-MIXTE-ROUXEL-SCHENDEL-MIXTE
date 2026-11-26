@@ -1,22 +1,88 @@
-import grpc
-from concurrent import futures
-import schedule_pb2
-import schedule_pb2_grpc
+from flask import Flask, request
 import json
+from pathlib import Path
+from werkzeug.exceptions import NotFound
+import time
 
-class ScheduleServicer(schedule_pb2_grpc.ScheduleServicer):
+app = Flask(__name__)
 
-    def __init__(self):
-        with open('{}/data/times.json'.format("."), "r") as jsf:
-            self.db = json.load(jsf)["schedule"]
+PORT = 3202
+HOST = '0.0.0.0'
+TIMES_FILE = Path(__file__).resolve().parent / 'data' / 'times.json'
 
-def serve():
-    server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))
-    schedule_pb2_grpc.add_ScheduleServicer_to_server(ScheduleServicer(), server)
-    server.add_insecure_port('[::]:3002')
-    server.start()
-    server.wait_for_termination()
+with open(TIMES_FILE, "r") as jsf:
+   schedule = json.load(jsf)["schedule"]
+
+def read():
+    with open(TIMES_FILE, 'r') as jsf:
+        times = json.load(jsf)["schedule"]
+        return times
+
+def readByDate(date):
+    times_list = read()
+    for time in times_list:
+        if time["date"] == date:
+            return time
+    return "schedule pas trouvé", 404
 
 
-if __name__ == '__main__':
-    serve()
+def write(new_time):
+    
+    with open(TIMES_FILE, 'r') as jsf:
+        full = json.load(jsf)
+
+
+    with open(TIMES_FILE, 'w') as f:
+        full["schedule"].append(new_time)
+
+        json.dump(full, f, indent=4)
+        print("ok")
+ 
+ 
+@app.route("/times", methods=['GET'])
+def getAllTimes():
+
+    return read()
+    
+    
+@app.route("/times/<timeDate>", methods=['GET'])
+def getTimeByDate(timeDate):
+    return readByDate(timeDate)
+
+
+@app.route("/times", methods=['POST'])
+def createTime():
+    data = request.get_json()
+
+    time_already_exists = readByDate(data.get('date'))
+    if isinstance(time_already_exists, dict):
+        times_list = read()
+        times_list.remove(time_already_exists)
+        time_already_exists["movies"].extend(data.get('movies'))
+        times_list.append(time_already_exists)
+        with open(TIMES_FILE, 'w') as f:
+            json.dump({"schedule": times_list}, f, indent=3)
+        return time_already_exists
+    else:
+        new_time = {
+        "date": data.get('date'),
+        "movies": data.get('movies')
+        }
+        write(new_time)
+        return new_time
+
+@app.route("/times/<timeDate>", methods=['DELETE'])
+def deleteTimeByDate(timeDate):
+    time = readByDate(timeDate)
+    if not isinstance(time, dict):
+        raise NotFound("schedule pas trouvé")
+    else:
+        times_list = read()
+        times_list.remove(time)
+        with open(TIMES_FILE, 'w') as f:
+            json.dump({"schedule": times_list}, f, indent=3)
+        return times_list
+
+if __name__ == "__main__":
+   print("Server running in port %s"%(PORT))
+   app.run(host=HOST, port=PORT)
