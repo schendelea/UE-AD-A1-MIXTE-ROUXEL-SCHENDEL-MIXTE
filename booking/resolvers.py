@@ -1,71 +1,61 @@
 import json
 import requests
 
-bookings = json.load(open('./data/bookings.json'))['bookings']
+BOOKINGS_FILE = './data/bookings.json'
+bookings = json.load(open(BOOKINGS_FILE))['bookings']
 
-PORT_USER = 3200
-PORT_SCHEDULE = 3300
-PORT_MOVIE = 3001
+URL_USER = "http://localhost:3004"           # REST
+URL_MOVIE = "http://localhost:3001/graphql"  # GraphQL
 
-def get_user_by_id_query(user_id):
-    return f"""
-    query {{
-      get_user_by_id(_id: "{user_id}") {{
-        firstname
-        lastname
-      }}
-}
-"""
 
-def get_bookings_by_user_id(userId):
+def read():
+    return bookings
+
+def readByUserId(userid):
+    for booking in bookings:
+        if booking["userid"] == userid:
+            return booking
+    return "Cet utilisateur.rice n'a aucune réservation"
+
+def write(new_booking):
+    bookings.append(new_booking)
+    with open(BOOKINGS_FILE, 'w') as f:
+        json.dump({"bookings": bookings}, f, indent=3)
+
+def get_movie_by_id_query(movie_id):
+    return f'{{ get_movie_by_id(_id: "{movie_id}") {{ id }} }}'
+
+
+def get_bookings_by_user_id(_, info, userid):
     bookings_list = bookings
     try:
-        requests.post(f"http://<PORT_USER>/graphql",json={'query': get_user_by_id_query(userId)})
+        user_response = requests.get(f"{URL_USER}/users/{userid}")
     except requests.RequestException:
+        raise Exception("Connexion avec l'API impossible")
+    if user_response.status_code != 200:
         raise Exception("Cet utilisateur.rice n'existe pas")
     for booking in bookings_list:
-        if booking["userid"] == userId:
+        if booking["userid"] == userid:
             return booking
     raise Exception("Cet utilisateur.rice n'a aucune réservation")
 
 
-def get_bookings(_, info, userId):
+def create_booking(_, info, userid, _date, _movie_id):
+    user_id, date, movie_id = userid, _date, _movie_id
+
     try:
-        user_response = 
-        requests.post(f"http://<PORT_USER>/graphql",json={'query': get_user_by_id_query(userId)}).json()
+        user_response = requests.get(f"{URL_USER}/users/{user_id}")
+        movie_response = requests.post(URL_MOVIE, json={'query': get_movie_by_id_query(movie_id)}).json()
     except requests.RequestException:
         raise Exception("Connexion avec l'API impossible")
 
-    if user_response.get('id') == "admin":
-        return read()
-    else:
-        raise ForbiddenException("L'accès à cette ressource est interdit pour cet utilisateur")
+    if user_response.status_code != 200:
+        raise Exception("Cet utilisateur.rice n'existe pas")
 
+    # TODO Schedule : vérifier que le film est programmé à cette date
 
-def getBookingByUserId(_, info, userId):
-    return readByUserId(userId)
-
-
-def createBooking(_, info, userId, date, movieId):
-    data = requests.request.get_json()
-
-    user_id = data.get('userid')
-    date = data.get('dates')[0]["date"]
-    movie_id = data.get('dates')[0]["movies"][0]
-
-    does_user_exist = readByUserId(user_id)
-    if isinstance(does_user_exist, str):
-        return does_user_exist
-
-    try:
-        schedule_response = requests.post(f"http://<PORT_SCHEDULE>/graphql",json={'query': get_schedule_by_date_query(date)}).json()
-        requests.post(f"http://<PORT_MOVIE>/graphql",json={'query': get_movie_by_id_query(movie_id)}).json()
-    except requests.RequestException:
-        return "Connexion avec l'API impossible", 503
-
-    schedule_movies = schedule_response.get('movies', [])
-    if movie_id not in schedule_movies:
-        raise Exception("Le film {movie_id} n'est pas disponible à la date {date}")
+    if not movie_response["data"]["get_movie_by_id"]:
+        raise Exception(f"Le film {movie_id} n'existe pas")
     else:
         booking_already_exists = readByUserId(user_id)
         if not isinstance(booking_already_exists, str):
@@ -90,25 +80,28 @@ def createBooking(_, info, userId, date, movieId):
             bookings_list.append(booking_already_exists)
             with open(BOOKINGS_FILE, 'w') as f:
                 json.dump({"bookings": bookings_list}, f, indent=3)
+            return booking_already_exists
         else:
             new_booking = {
             "userid": user_id,
-            "dates": [{"date": date, "movies": [movie_id]}]
-            }
+            "dates": [{"date": date, "movies": [movie_id]}]}
+
             write(new_booking)
+            return new_booking
 
-    bookings_list = bookings
-    return bookings_list
+    # bookings_list = bookings
+    # return bookings_list
 
 
-def deleteBookingByUserId(_, info, userId):
+def delete_booking_by_user_id_and_date(_, info, userid, date):
     bookings_list = read()
-    if userId not in [booking["userid"] for booking in bookings_list]:
+    if userid not in [booking["userid"] for booking in bookings_list]:
         raise Exception("Cet utilisateur.rice n'a aucune réservation")
     for booking in bookings_list:
-        if booking["userid"] == userId:
-            bookings_list.remove(booking)
+        if booking["userid"] == userid:
+            booking["dates"] = [x for x in booking["dates"] if x["date"] != date]
             break
     with open(BOOKINGS_FILE, 'w') as f:
         json.dump({"bookings": bookings_list}, f, indent=3)
-    return bookings_list
+    return booking
+   
