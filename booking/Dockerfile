@@ -1,6 +1,6 @@
-FROM python:3.8-alpine
+FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt /app
 RUN pip install -r requirements.txt
-ADD . /app/
+COPY booking/ .
 CMD ["python","-u","booking.py"]
