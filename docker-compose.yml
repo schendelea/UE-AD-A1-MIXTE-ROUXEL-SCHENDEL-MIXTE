@@ -1,4 +1,11 @@
 services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
   movie:
     build:
       context: .
@@ -28,8 +35,18 @@ services:
       context: .
       dockerfile: user/Dockerfile
     ports:
-      - "3301:3301"
-  # to continue
+      - "3202:3202"
 
+  user:
+    build: 
+      context: .
+      dockerfile: ./user/Dockerfile
+    ports:
+      - "3004:3004"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/
+    depends_on:
+      - mongo
 
-
+volumes:
+  mongo_data:
