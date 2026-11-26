@@ -4,7 +4,7 @@ import requests
 BOOKINGS_FILE = './data/bookings.json'
 bookings = json.load(open(BOOKINGS_FILE))['bookings']
 
-URL_USER = "http://localhost:3004"           # REST
+URL_USER = os.getenv("URL_USER", "http://localhost:3004")        # REST
 URL_MOVIE = "http://localhost:3001/graphql"  # GraphQL
 URL_SCHEDULE = "http://localhost:3202"       # REST
 

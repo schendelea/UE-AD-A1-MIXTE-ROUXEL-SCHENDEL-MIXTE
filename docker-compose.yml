@@ -15,6 +15,8 @@ services:
   # to continue
 
   booking:
+    environment:
+      - URL_USER=http://user:3004
     build:
       context: .
       dockerfile: booking/Dockerfile
@@ -27,15 +29,9 @@ services:
       context: .
       dockerfile: schedule/Dockerfile
     ports:
-      - "3101:3101"
+      - "3202:3202"
   # to continue
 
-  user:
-    build: 
-      context: .
-      dockerfile: user/Dockerfile
-    ports:
-      - "3202:3202"
 
   user:
     build: 

@@ -1,6 +1,5 @@
 # REST API
 from time import time
-from xmlrpc import client
 from pymongo import MongoClient
 import os
 
@@ -12,7 +11,7 @@ app = Flask(__name__)
 
 ## Configuration de la connexion à MongoDB
 
-os.getenv("MONGO_URI", "mongodb://localhost:27017/")
+client = MongoClient(os.getenv("MONGO_URI", "mongodb://localhost:27017/"))
 users_col = client["db_user"]["users"]
 
 if users_col.count_documents({}) == 0:

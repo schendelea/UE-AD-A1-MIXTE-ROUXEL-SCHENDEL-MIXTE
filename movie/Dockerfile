@@ -10,7 +10,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # copy the app files and directories
-COPY . /app/
+COPY movie/ .
 
 # start movie.py when the container is started
 CMD ["python","-u","movie.py"]

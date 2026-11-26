@@ -3,4 +3,4 @@ WORKDIR /app
 COPY requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
 COPY ./user /app/
-CMD ["python", "-u", "movie.py"]
+CMD ["python", "-u", "user.py"]
