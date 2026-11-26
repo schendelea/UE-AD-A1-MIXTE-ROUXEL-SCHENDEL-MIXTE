@@ -11,7 +11,8 @@ app = Flask(__name__)
 
 ## Configuration de la connexion à MongoDB
 
-client = MongoClient(os.getenv("MONGO_URI", "mongodb://localhost:27017/"))
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
+client = MongoClient(MONGO_URI)
 users_col = client["db_user"]["users"]
 
 if users_col.count_documents({}) == 0:
@@ -24,29 +25,17 @@ HOST = '0.0.0.0'
 
 
 def read():
-    with open('{}/data/users.json'.format("."), 'r') as jsf:
-        users = json.load(jsf)["users"]
-        return users
+   return list(users_col.find({}, {"_id": 0}))
 
 def readById(userId):
-    users_list = read()
-    for user in users_list:
-        if user["id"] == userId:
-            return user
+    user = users_col.find_one({"id": userId}, {"_id": 0})
+    if user:
+        return user
     return "Utilisateur non trouvé", 404
 
 
 def write(new_user):
-    
-    with open('{}/data/users.json'.format("."), 'r') as jsf:
-        full = json.load(jsf)
-
-
-    with open('{}/data/users.json'.format("."), 'w') as f:
-        full["users"].append(new_user)
-
-        json.dump(full, f, indent=4)
-        print("ok")
+    users_col.insert_one(dict(new_user))
  
  
 
@@ -81,17 +70,9 @@ def updateUser(userId):
     if not isinstance(user, dict):
         return "user pas trouvé"
     else:
-        users_list = read()
-        users_list.remove(user)
         data = request.get_json()
-        user["name"] = data.get('name')
-        user["last_active"] = int(time())
-
-        users_list.append(user)
-        with open('{}/data/users.json'.format("."), 'w') as f:
-            json.dump({"users": users_list}, f, indent=3)
-            
-        return user
+        users_col.update_one({"id": userId}, {"$set": {"name": data.get('name'), "last_active": int(time())}})
+        return readById(userId)
 
 
 @app.route("/users/<userId>", methods=['DELETE'])
@@ -100,11 +81,8 @@ def deleteUserById(userId):
     if not isinstance(user, dict):
         return "user pas trouvé"
     else:
-        users_list = read()
-        users_list.remove(user)
-        with open('{}/data/users.json'.format("."), 'w') as f:
-            json.dump({"users": users_list}, f, indent=3)
-        return users_list
+       users_col.delete_one({"id": userId})
+       return read()
 
 
 if __name__ == "__main__":

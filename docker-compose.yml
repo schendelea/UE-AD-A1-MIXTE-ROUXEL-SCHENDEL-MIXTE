@@ -9,10 +9,9 @@ services:
   movie:
     build:
       context: .
-      dockerfile: movie/Dockerfile
-    ports:
-      - "3001:3001"
-  # to continue
+      dockerfile: ./movie/Dockerfile
+      ports:
+        - "3001:3001"
 
   booking:
     environment:

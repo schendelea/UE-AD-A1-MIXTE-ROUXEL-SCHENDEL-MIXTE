@@ -1,12 +1,13 @@
 import json
+import os
 import requests
 
 BOOKINGS_FILE = './data/bookings.json'
 bookings = json.load(open(BOOKINGS_FILE))['bookings']
 
-URL_USER = os.getenv("URL_USER", "http://localhost:3004")        # REST
-URL_MOVIE = "http://localhost:3001/graphql"  # GraphQL
-URL_SCHEDULE = "http://localhost:3202"       # REST
+URL_USER = os.getenv("URL_USER", "http://localhost:3004")
+URL_MOVIE = os.getenv("URL_MOVIE", "http://localhost:3001/graphql")
+URL_SCHEDULE = os.getenv("URL_SCHEDULE", "http://localhost:3202")
 
 
 def read():
@@ -16,7 +17,7 @@ def readByUserId(userid):
     for booking in bookings:
         if booking["userid"] == userid:
             return booking
-    return "Cet utilisateur.rice n'a aucune réservation"
+    return None
 
 def write(new_booking):
     bookings.append(new_booking)
@@ -64,7 +65,7 @@ def create_booking(_, info, userid, _date, _movie_id):
         raise Exception(f"Le film {movie_id} n'existe pas")
     else:
         booking_already_exists = readByUserId(user_id)
-        if not isinstance(booking_already_exists, str):
+        if booking_already_exists is not None:
             bookings_list = read()
             bookings_list.remove(booking_already_exists)
             # vérifie si la date est déjà présente dans les réservations sinon renvoie none
@@ -94,9 +95,6 @@ def create_booking(_, info, userid, _date, _movie_id):
 
             write(new_booking)
             return new_booking
-
-    # bookings_list = bookings
-    # return bookings_list
 
 
 def delete_booking_by_user_id_and_date(_, info, userid, date):
