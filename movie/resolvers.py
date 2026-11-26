@@ -39,7 +39,7 @@ def update_movie(_, info, _id, title=None, rating=None, director=None):
     for i, new in enumerate(movies):
         if new['id'] == _id:
             updated_movie = {
-                "id": str(uuid.uuid4()),
+                "id": new['id'],
                 "title": title if title is not None else new['title'],
                 "rating": rating if rating is not None else new['rating'],
                 "director": director if director is not None else new['director']

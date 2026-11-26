@@ -7,15 +7,21 @@ services:
       - mongo_data:/data/db
 
   movie:
+    volumes:
+      - ./movie:/app
     build:
       context: .
       dockerfile: ./movie/Dockerfile
-      ports:
-        - "3001:3001"
+    ports:
+      - "3001:3001"
 
   booking:
+    volumes:
+      - ./booking:/app
     environment:
       - URL_USER=http://user:3004
+      - URL_MOVIE=http://movie:3001/graphql
+      - URL_SCHEDULE=http://schedule:3202
     build:
       context: .
       dockerfile: booking/Dockerfile
@@ -24,6 +30,8 @@ services:
 
   # to continue
   schedule:
+    volumes:
+      - ./schedule:/app
     build: 
       context: .
       dockerfile: schedule/Dockerfile
@@ -33,6 +41,8 @@ services:
 
 
   user:
+    volumes:
+      - ./user:/app
     build: 
       context: .
       dockerfile: ./user/Dockerfile

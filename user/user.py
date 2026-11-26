@@ -53,11 +53,16 @@ def getUserById(userId):
 @app.route("/users", methods=['POST'])
 def createUser():
     data = request.get_json()
+    user_id = data.get('id') or data.get('name')
+
+    # refuse si l'utilisateur.rice existe déjà
+    if users_col.find_one({"id": user_id}):
+        return {"error": "Cet utilisateur.rice existe déjà"}, 409
 
     new_user = {
       "name": data.get('name'),
       "last_active": data.get('last_active'),
-      "id": data.get('name')
+      "id": user_id
     }
 
     write(new_user)

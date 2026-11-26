@@ -104,6 +104,9 @@ def delete_booking_by_user_id_and_date(_, info, userid, date):
     for booking in bookings_list:
         if booking["userid"] == userid:
             booking["dates"] = [x for x in booking["dates"] if x["date"] != date]
+            # si plus aucune date, on supprime la réservation
+            if not booking["dates"]:
+                bookings_list.remove(booking)
             break
     with open(BOOKINGS_FILE, 'w') as f:
         json.dump({"bookings": bookings_list}, f, indent=3)
