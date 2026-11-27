@@ -15,6 +15,7 @@ mutation = MutationType()
 
 
 query.set_field('get_bookings_by_user_id', r.get_bookings_by_user_id)
+query.set_field('get_all_bookings', r.get_all_bookings)
 mutation.set_field('create_booking', r.create_booking)
 mutation.set_field('delete_booking_by_user_id_and_date', r.delete_booking_by_user_id_and_date)
 

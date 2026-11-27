@@ -1,5 +1,6 @@
 type Query {
     get_bookings_by_user_id(userid: String!): Booking!
+    get_all_bookings(userid: String!): [Booking!]!
 }
 
 type Mutation {

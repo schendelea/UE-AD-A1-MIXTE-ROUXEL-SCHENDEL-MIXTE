@@ -42,7 +42,7 @@ def get_bookings_by_user_id(_, info, userid):
     raise Exception("Cet utilisateur.rice n'a aucune réservation")
 
 
-def getAllBookings(_, info, userid):
+def get_all_bookings(_, info, userid):
     try:
         user_response = requests.get(f"{URL_USER}/users/{userid}")
     except requests.RequestException:
