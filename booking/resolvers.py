@@ -46,12 +46,13 @@ def get_all_bookings(_, info, userid):
     try:
         user_response = requests.get(f"{URL_USER}/users/{userid}")
     except requests.RequestException:
-        return "Connexion avec l'API impossible"
-
-    if user_response.get('id') == "admin":
+        raise Exception("Connexion avec l'API impossible")
+    if user_response.status_code != 200:
+        raise Exception("Cet utilisateur.rice n'existe pas")
+    if user_response.json().get('id') == "admin":
         return read()
     else:
-        return "L'accès à cette ressource est interdit pour cet utilisateur", 403
+        raise Exception("L'accès à cette ressource est interdit pour cet utilisateur")
 
 
 def create_booking(_, info, userid, _date, _movie_id):
