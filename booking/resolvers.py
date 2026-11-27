@@ -42,6 +42,18 @@ def get_bookings_by_user_id(_, info, userid):
     raise Exception("Cet utilisateur.rice n'a aucune réservation")
 
 
+def getAllBookings(_, info, userid):
+    try:
+        user_response = requests.get(f"{URL_USER}/users/{userid}")
+    except requests.RequestException:
+        return "Connexion avec l'API impossible"
+
+    if user_response.get('id') == "admin":
+        return read()
+    else:
+        return "L'accès à cette ressource est interdit pour cet utilisateur", 403
+
+
 def create_booking(_, info, userid, _date, _movie_id):
     user_id, date, movie_id = userid, _date, _movie_id
 
