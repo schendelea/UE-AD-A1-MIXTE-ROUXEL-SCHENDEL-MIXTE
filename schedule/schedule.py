@@ -61,6 +61,7 @@ def getTimesByMovieId(movieId):
         return matching_dates
     return "schedule pas trouvé", 404
 
+
 @app.route("/times", methods=['POST'])
 def createTime():
     data = request.get_json()
