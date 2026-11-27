@@ -50,6 +50,17 @@ def getTimeByDate(timeDate):
     return readByDate(timeDate)
 
 
+@app.route("/times/movie/<movieId>", methods=['GET'])
+def getTimesByMovieId(movieId):
+    times_list = read()
+    matching_dates = []
+    for time in times_list:
+        if movieId in time["movies"]:
+            matching_dates.append(time["date"])
+    if matching_dates:
+        return matching_dates
+    return "schedule pas trouvé", 404
+
 @app.route("/times", methods=['POST'])
 def createTime():
     data = request.get_json()
